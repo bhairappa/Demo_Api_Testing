@@ -8,6 +8,7 @@ import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
 import utilities.ConfigReader;
+import utilities.TokenManager;
 
 public class SpecBuilder {
 
@@ -44,6 +45,29 @@ public class SpecBuilder {
         return new ResponseSpecBuilder()
                 .expectStatusCode(expectedStatusCode)
                 .expectContentType(ContentType.JSON)
+                .log(LogDetail.ALL)
+                .build();
+    }
+    public static RequestSpecification getEcomJsonSpec() {
+        return new RequestSpecBuilder()
+                .setBaseUri(ConfigReader.getProperty("ecom.baseUri"))
+                .addHeader("Authorization", TokenManager.getToken())
+                .setContentType(ContentType.JSON)
+                .log(LogDetail.ALL)
+                .build();
+    }
+
+    public static RequestSpecification getEcomMultipartSpec() {
+        return new RequestSpecBuilder()
+                .setBaseUri(ConfigReader.getProperty("ecom.baseUri"))
+                .addHeader("Authorization", TokenManager.getToken())
+                .log(LogDetail.ALL)
+                .build();
+    }
+    public static RequestSpecification getOAuthCourseSpec() {
+        return new RequestSpecBuilder()
+                .setBaseUri(ConfigReader.getProperty("oauth.baseUri"))
+                .addQueryParam("access_token", TokenManager.getOAuthAccessToken())
                 .log(LogDetail.ALL)
                 .build();
     }

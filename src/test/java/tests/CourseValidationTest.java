@@ -1,19 +1,41 @@
 package tests;
 
+import static io.restassured.RestAssured.given;
+
 import java.util.List;
 import org.testng.Assert;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
+import base.SpecBuilder;
 import payloads.Payloads;
 import pojos.courses.Course;
 import pojos.courses.GetCoursesResponse;
+import pojos.oauth.OAuthCoursesResponse;
+import utilities.TokenManager;
 
 public class CourseValidationTest {
 
-    @Test
+    // 1. Live OAuth 2.0 API Call + POJO Deserialization
+    @Test(priority = 1)
+    public void getLiveCoursesWithOAuthTest() {
+        OAuthCoursesResponse coursesResponse = given()
+                .spec(SpecBuilder.getOAuthCourseSpec())
+        .when()
+                .get("/oauthapi/getCourseDetails")
+        .then()
+                .statusCode(200)
+                .extract().as(OAuthCoursesResponse.class);
+
+        Assert.assertEquals(coursesResponse.getInstructor(), "RahulShetty");
+        Assert.assertEquals(coursesResponse.getExpertise(), "Automation");
+    }
+
+    // 2. Local Mock JSON Deserialization & Revenue Calculation (uses pojos.courses.GetCoursesResponse)
+    @Test(priority = 2)
     public void verifySumOfCoursesMatchesPurchaseAmount() throws Exception {
-        // Deserialize JSON string directly into GetCoursesResponse POJO
         ObjectMapper mapper = new ObjectMapper();
         GetCoursesResponse coursesResponse = mapper.readValue(Payloads.courses(), GetCoursesResponse.class);
 
@@ -25,10 +47,10 @@ public class CourseValidationTest {
             sumOfCopiesPrice += (course.getPrice() * course.getCopies());
         }
 
-        Assert.assertEquals(sumOfCopiesPrice, dashboardAmount, "Total course revenue must match dashboard purchaseAmount");
+        Assert.assertEquals(sumOfCopiesPrice, dashboardAmount);
     }
 
-    @Test
+    @Test(priority = 3)
     public void verifyRpaCourseCopies() throws Exception {
         ObjectMapper mapper = new ObjectMapper();
         GetCoursesResponse coursesResponse = mapper.readValue(Payloads.courses(), GetCoursesResponse.class);
@@ -42,5 +64,10 @@ public class CourseValidationTest {
         }
 
         Assert.assertEquals(rpaCopies, 10, "RPA course copies should be 10");
+    }
+
+    @AfterClass
+    public void tearDown() {
+        TokenManager.clearSession();
     }
 }
