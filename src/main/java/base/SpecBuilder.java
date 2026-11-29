@@ -65,9 +65,12 @@ public class SpecBuilder {
                 .build();
     }
     public static RequestSpecification getOAuthCourseSpec() {
+        String token = TokenManager.getOAuthAccessToken();
         return new RequestSpecBuilder()
-                .setBaseUri(ConfigReader.getProperty("oauth.baseUri"))
-                .addQueryParam("access_token", TokenManager.getOAuthAccessToken())
+                .setBaseUri(ConfigReader.getProperty("oauth.baseUri").trim())
+                .setUrlEncodingEnabled(false)
+                .addHeader("Authorization", "Bearer " + token)
+                .addQueryParam("access_token", token)
                 .log(LogDetail.ALL)
                 .build();
     }
