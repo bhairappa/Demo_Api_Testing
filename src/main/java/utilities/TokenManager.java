@@ -50,14 +50,15 @@ public class TokenManager {
     public static String getOAuthAccessToken() {
         if (oauthAccessToken.get() == null) {
             String token = given()
-                    .baseUri(ConfigReader.getProperty("oauth.baseUri"))
-                    .formParam("client_id", ConfigReader.getProperty("oauth.clientId"))
-                    .formParam("client_secret", ConfigReader.getProperty("oauth.clientSecret"))
-                    .formParam("grant_type", ConfigReader.getProperty("oauth.grantType"))
-                    .formParam("scope", ConfigReader.getProperty("oauth.scope"))
+                    .baseUri(ConfigReader.getProperty("oauth.baseUri").trim())
+                    .formParam("client_id", ConfigReader.getProperty("oauth.clientId").trim())
+                    .formParam("client_secret", ConfigReader.getProperty("oauth.clientSecret").trim())
+                    .formParam("grant_type", ConfigReader.getProperty("oauth.grantType").trim())
+                    .log().all()
             .when()
                     .post("/oauthapi/oauth2/resourceOwner/token")
             .then()
+                    .log().all()
                     .statusCode(200)
                     .extract().jsonPath().getString("access_token");
 

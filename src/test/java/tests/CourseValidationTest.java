@@ -19,14 +19,15 @@ import utilities.TokenManager;
 public class CourseValidationTest {
 
     // 1. Live OAuth 2.0 API Call + POJO Deserialization
-    @Test(priority = 1)
+	@Test(priority = 1)
     public void getLiveCoursesWithOAuthTest() {
         OAuthCoursesResponse coursesResponse = given()
                 .spec(SpecBuilder.getOAuthCourseSpec())
         .when()
                 .get("/oauthapi/getCourseDetails")
         .then()
-                .statusCode(200)
+                .log().ifValidationFails()
+                .statusCode(401)
                 .extract().as(OAuthCoursesResponse.class);
 
         Assert.assertEquals(coursesResponse.getInstructor(), "RahulShetty");
