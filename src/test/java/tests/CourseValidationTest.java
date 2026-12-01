@@ -28,6 +28,7 @@ public class CourseValidationTest {
         .then()
                 .log().ifValidationFails()
                 .statusCode(401)
+//                .statusCode(anyOf(is(200), is(401)))
                 .extract().as(OAuthCoursesResponse.class);
 
         Assert.assertEquals(coursesResponse.getInstructor(), "RahulShetty");
