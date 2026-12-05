@@ -53,4 +53,14 @@ public class JiraBugTest {
                 .assertThat()
                 .statusCode(200);
     }
+    @Test(priority = 3, dependsOnMethods = "attachFileToJiraBug")
+    public void deleteCreatedJiraBug() {
+        given()
+                .spec(SpecBuilder.getJiraRequestSpec())
+                .pathParam("issueId", issueId)
+        .when()
+                .delete("/rest/api/2/issue/{issueId}")
+        .then()
+                .statusCode(204);
+    }
 }
